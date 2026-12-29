@@ -31,3 +31,8 @@ npm run pecas
 ```
 
 `texturas/*_relevo.webp` guarda costuras, punhos e zíper.
+
+Com `node srv.mjs` aberto em outro terminal (usa o Edge instalado):
+
+- `bash estampas.sh` redesenha as estampas de `estampas.html`
+- `bash album.sh` refaz as fotos das seções Conjunto e De perto

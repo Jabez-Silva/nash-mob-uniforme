@@ -32,8 +32,8 @@ export function monta(nome,s,S,M,curva){const{n,x,uv0,tri,nt0,ladoP}=s;
   const NO=nome==='calca'?300:nome==='casaco'?430:400;const ossos=[],perto=new Float64Array(n).fill(9),lst=Array.from({length:n},()=>[]);let prox=0;while(ossos.length<NO){const k=ossos.length;ossos.push(prox);const D=dist([prox],k<20?9:.2);for(const[i,d]of D){if(d<perto[i])perto[i]=d;if(d<.2)lst[i].push([d,k])}prox=0;for(let i=1;i<n;i++)if(perto[i]>perto[prox])prox=i}
   const oi=new Uint16Array(4*n),op=new Uint8Array(4*n),ar=new Set();for(let i=0;i<n;i++){const L=lst[i].sort((a,b)=>a[0]-b[0]);const d5=(L[4]??[.2])[0]+1e-6;let w=[0,1,2,3].map(k=>L[k]?Math.max(0,1-L[k][0]/d5)**2:0);const t=w.reduce((a,b)=>a+b);w=w.map(v=>Math.round(v/t*255));w[0]+=255-w.reduce((a,b)=>a+b);for(let k=0;k<4;k++){oi[4*i+k]=L[k]?L[k][1]:L[0][1];op[4*i+k]=w[k]}
     for(const[a,b]of[[0,1],[0,2],[1,2]])if(L[b])ar.add(Math.min(L[a][1],L[b][1])*1000+Math.max(L[a][1],L[b][1]))}
-  const semente=[];for(let i=0;i<n;i++){const[a,b]=uv0[i];if(nome==='calca'?b>.4:(b>.31&&Math.abs(a)<.21&&P(i)[1]>.27-ce[1]&&Math.abs(P(i)[2]+ce[2])<.075))semente.push(i)}
-  const Ds=dist(semente,9);const solto=Uint8Array.from(ossos,i=>{const d=Ds.get(i)??0;const t=Math.min(1,d/(nome==='calca'?.75:.5));return Math.round(255*t**.85)});
+  const semente=[];for(let i=0;i<n;i++){const[a,b]=uv0[i];if(nome==='calca'?b>.4:(b>.31&&Math.abs(a)<.25&&P(i)[1]>.27-ce[1]))semente.push(i)}
+  const Ds=dist(semente,9);const solto=Uint8Array.from(ossos,i=>{const d=Ds.get(i)??0;const t=Math.min(1,d/(nome==='calca'?.8:.62));return Math.round(255*t**.85)});
   const nv=V.o.length,q=(a,k,C)=>C.from(a,v=>Math.round(Math.max(-1,Math.min(1,v))*k));const OI=new Uint16Array(4*nv),OP=new Uint8Array(4*nv);V.o.forEach((o,i)=>{for(let k=0;k<4;k++){OI[4*i+k]=oi[4*o+k];OP[4*i+k]=op[4*o+k]}});
   const d={verts:nv,corte:idx[0].length,tam:mx.map((v,i)=>+(v-mn[i]).toFixed(3)),pos:b64(q(V.p,32767,Int16Array)),nor:b64(q(V.n,32767,Int16Array)),uv:b64(q(V.uv,65535,Uint16Array)),ao:b64(q(V.ao,255,Uint8Array)),idx:b64(Uint16Array.from([...idx[0],...idx[1]])),
     osso:b64(OI),peso:b64(OP),ossos:b64(q(ossos.flatMap(P),32767,Int16Array)),ossosN:b64(q(ossos.flatMap(i=>N[i]),32767,Int16Array)),solto:b64(solto),liga:b64(Uint16Array.from([...ar].flatMap(k=>[Math.floor(k/1000),k%1000])))};
@@ -45,7 +45,7 @@ function relevo(nome,S,M,curva){const R=1024,mm=q=>[(q[0]/600-.5)*S,(.5-q[1]/600
   const linha=(P,suave=true)=>curva(P,.012,suave);const d=(L,x,y)=>{let r=9,t=0,T=0;for(let i=1;i<L.length;i++){const ax=L[i-1][0],ay=L[i-1][1],bx=L[i][0]-ax,by=L[i][1]-ay,l=Math.hypot(bx,by);const u=Math.max(0,Math.min(1,((x-ax)*bx+(y-ay)*by)/(l*l||1)));const e=Math.hypot(ax+bx*u-x,ay+by*u-y);if(e<r){r=e;t=T+u*l}T+=l}return[r,t]};
   const g=(v,w)=>Math.exp(-v*v/(w*w));
   for(const l of[0,1]){const gola=linha(l?M.golaC:M.golaF),om=linha(M.ombro),pu=linha(M.punho,false),bx=linha(M.baixo),ba=M.barra&&linha(M.barra);
-    const cava=nome==='calca'?null:linha([[437,101],[428,150],[431,190],[436,219]]);const bolso=l?null:nome==='casaco'?linha([[392,338],[405,398]],false):nome==='calca'?linha([[397,92],[409,130],[424,172]]):null;
+    const cava=nome==='calca'?null:linha(nome==='camisa'?[[452,97],[439,140],[441,185],[453,224]]:[[448,94],[438,145],[442,200],[457,242]]);const bolso=l?null:nome==='casaco'?linha([[398,345],[413,405]],false):nome==='calca'?linha([[397,92],[409,130],[424,172]]):null;
     const buf=Buffer.alloc(R*R);for(let j=0;j<R;j++)for(let i=0;i<R;i++){const X=((i+.5)/R-.5)*S,Y=(.5-(j+.5)/R)*S,x=Math.abs(X);let h=0;
       const ponto=(D,off,passo=.0045)=>{const e=D[0]-off;if(Math.abs(e)>.006)return 0;return -.30*g(e,.0013)+.42*g(e,.0011)*(((D[1]/passo)%1)<.62?1:0)};
       const costura=D=>D[0]<.01?-.55*g(D[0],.0016)+.10*g(D[0]-.004,.003):0;

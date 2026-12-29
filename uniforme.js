@@ -1,6 +1,6 @@
 // Uniforme da NASH-MOB em 3D: a rolagem troca de peça, o arraste gira.
-import * as T from './vendor/three.min.js?v=2';
-import { Tecido, veste } from './tecido.js?v=2';
+import * as T from './vendor/three.min.js?v=3';
+import { Tecido, veste } from './tecido.js?v=3';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 // Tela pequena: texturas de 1024 px, um quarto da memória de vídeo.
@@ -10,7 +10,7 @@ document.documentElement.classList.add('js');
 
 // Cada cena: peça, cor do fundo e ângulo em que ela para.
 const CENAS = [
-  { peca: 'camisa', cor: '#5d10cb', giro: 0.38 },
+  { peca: 'camisa', cor: '#5d10cb', giro: -0.2 },
   { peca: 'camisa', cor: '#3d0794', giro: Math.PI - 0.3 },
   { peca: 'branca', cor: '#8a24f0', giro: -0.36 },
   { peca: 'casaco', cor: '#cdb6f2', giro: 0.4, dia: true },
@@ -133,7 +133,7 @@ function luzes() {
 }
 const bytes = (s, C) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new C(u.buffer); };
 function geometria(nome) {
-  return (malhas[nome] ??= import(`./modelos/${nome}.js?v=2`).then(({ default: d }) => {
+  return (malhas[nome] ??= import(`./modelos/${nome}.js?v=3`).then(({ default: d }) => {
     const g = new T.BufferGeometry(), ao = bytes(d.ao, Uint8Array), n = d.verts, cor = new Uint8Array(n * 3);
     for (let i = 0; i < n; i++) cor.fill(255 * (0.2 + 0.8 * Math.pow(ao[i] / 255, 1.25)), i * 3, i * 3 + 3);
     g.setAttribute('position', new T.BufferAttribute(bytes(d.pos, Int16Array), 3, true));
@@ -171,13 +171,13 @@ function tramaTecido(tipo) {
 function peca(id) {
   return (pronta[id] ??= (async () => {
     const o = PECAS[id];
-    const [g, f, v, rf, rb] = await Promise.all([geometria(o.malha), ...[`${id}_f${leve}`, `${id}_b${leve}`, `${o.malha}_f_relevo`, `${o.malha}_b_relevo`].map((a) => imagem(`texturas/${a}.webp`))]);
+    const [g, f, v, rf, rb] = await Promise.all([geometria(o.malha), ...[`${id}_f${leve}`, `${id}_b${leve}`, `${o.malha}_f_relevo`, `${o.malha}_b_relevo`].map((a) => imagem(`texturas/${a}.webp?v=3`))]);
     const tecido = new Tecido(g.tecido), tr = tramaTecido(o.trama);
     const relevo = (i) => { const t = new T.CanvasTexture(i); t.anisotropy = 4; return t; };
     // no computador o tecido ganha o brilho aveludado das bordas (sheen); no celular, material mais leve
     const mat = (t, r) => veste(leve
       ? new T.MeshStandardMaterial({ map: t, color: o.tom ?? '#ffffff', vertexColors: true, roughness: o.liso, bumpMap: relevo(r), bumpScale: 2.2 })
-      : new T.MeshPhysicalMaterial({ map: t, color: o.tom ?? '#ffffff', vertexColors: true, roughness: o.liso, bumpMap: relevo(r), bumpScale: 2.2, sheen: 0.55, sheenRoughness: 0.45, sheenColor: new T.Color(id === 'branca' ? '#ffffff' : '#8f7bb8') }), tecido, tr);
+      : new T.MeshPhysicalMaterial({ map: t, color: o.tom ?? '#ffffff', vertexColors: true, roughness: o.liso, bumpMap: relevo(r), bumpScale: 2.2, sheen: 0.32, sheenRoughness: 0.45, sheenColor: new T.Color(id === 'branca' ? '#ffffff' : '#8f7bb8') }), tecido, tr);
     let costas = v;
     if (o.nick) { o.base = v; o.tela = document.createElement('canvas'); o.tela.width = o.tela.height = v.width; costas = o.tela; }
     const mf = mat(textura(f), rf), mc = mat(textura(costas), rb); o.tex = mc.map;
@@ -223,7 +223,8 @@ function lugar(i) {
   // h: altura que sempre fica visível; y0: centro dela dentro da tela 3D
   const h = H * (1 - folga / alt), y0 = (H - h) / 2;
   if (larg <= 760) { const s = Math.min((W * 0.94) / 0.9, (h * (i === 1 ? 0.41 : i ? 0.47 : 0.56)) / 0.8); return [0, y0 + h * (i === 1 ? 0.2 : i ? 0.17 : 0.1), s]; }
-  const s = Math.min((h * (i ? 0.8 : 0.68)) / 0.8, (W * (i ? 0.52 : 0.8)) / 0.9); return [i ? W * 0.17 : 0, y0 + (i ? h * 0.02 : h * 0.1), s];
+  // na capa a camisa fica no meio, entre NASH e MOB; nas outras, na coluna da direita
+  const s = Math.min((h * (i ? 0.79 : 0.8)) / 0.83, (W * (i ? 0.5 : 0.42)) / 0.9); return [i ? W * 0.19 : 0, y0 - h * (i ? 0.03 : 0.035), s];
 }
 let antes = 0, posAntes = 0;
 const giraM = (x, y, z) => { // rotação na mesma ordem do three (XYZ), em linhas
@@ -243,7 +244,7 @@ function quadro(agora) {
   if (calmo.matches && !suja && Math.abs(dp) < 0.0004) return;
   suja = false; rotulo();
   // o corpo segue o mouse com uma mola: passa um pouco do ponto e volta
-  if (!calmo.matches) for (const e of ['x', 'y']) { const q = e === 'x' ? mouse.px : mouse.py; olha['v' + e] += ((q - olha[e]) * 42 - olha['v' + e] * 7.5) * s; olha[e] += olha['v' + e] * s; }
+  if (!calmo.matches) for (const e of ['x', 'y']) { const q = e === 'x' ? mouse.px : mouse.py; olha['v' + e] += ((q - olha[e]) * 30 - olha['v' + e] * 11) * s; olha[e] += olha['v' + e] * s; }
   const apaga = Math.exp(-dt / 90); mouse.vx *= apaga; mouse.vy *= apaga;
   const i = Math.min(N - 2, Math.floor(pos)), f = pos - i, vRola = (pos - posAntes) / s; posAntes = pos;
   corBg.copy(cores[i]).lerp(cores[i + 1], f); fundo.style.backgroundColor = `#${corBg.getHexString()}`;
@@ -259,12 +260,12 @@ function quadro(agora) {
     o.grupo.position.set(m(0) + lado, m(1) + Math.abs(d) * H * 0.08 - (1 - surge) * H * 0.12, 0); o.grupo.scale.setScalar(esc);
     if (Math.abs(d) < perto) { perto = Math.abs(d); luz.target.position.copy(o.grupo.position); luz.position.copy(o.grupo.position); luz.position.x -= 3.1; luz.position.y += 2.9; luz.position.z += 3.1; }
     const gA = CENAS[a].giro, gB = CENAS[b].giro;
-    const ang = gA + (gB - gA) * q + mao - d * 3.4 + (embala ? Math.sin(agora / 1900) * 0.16 : 0) - (1 - surge) * 2.4 + olha.x * 0.34;
-    const M = giraM(0.05 - olha.y * 0.12, ang, -d * 0.12 - olha.vx * 0.012), jx = (mouse.x * W / 2 - o.grupo.position.x) / esc, jy = (mouse.y * H / 2 - o.grupo.position.y) / esc;
+    const ang = gA + (gB - gA) * q + mao - d * 3.4 + (embala ? Math.sin(agora / 2600) * 0.07 : 0) - (1 - surge) * 2.4 + olha.x * 0.11;
+    const M = giraM(0.05 - olha.y * 0.035, ang, -d * 0.12 - olha.vx * 0.002), jx = (mouse.x * W / 2 - o.grupo.position.x) / esc, jy = (mouse.y * H / 2 - o.grupo.position.y) / esc;
     const vx = limita(mouse.vx * W / 2 / esc, -7, 7), vy = limita(mouse.vy * H / 2 / esc, -7, 7);
     if (o.angulo !== undefined) o.tecido.gira(ang - o.angulo); else o.tecido.gira(ang);
     o.angulo = ang;
-    o.tecido.anda(s, M, { vento: calmo.matches ? 0 : 1.25, ax: limita(vRola * 5 - olha.vx * 1.6, -9, 9), ay: limita(Math.abs(vRola) * 1.5, 0, 4), rajada: { x: jx, y: jy, vx, vy, forca: calmo.matches ? 0 : Math.min(1, Math.hypot(vx, vy)) } });
+    o.tecido.anda(s, M, { vento: calmo.matches ? 0 : 0.55, ax: limita(vRola * 2.5 - olha.vx * 0.6, -4, 4), ay: limita(0, 0, 1), rajada: { x: jx, y: jy, vx, vy, forca: calmo.matches ? 0 : Math.min(1, Math.hypot(vx, vy)) } });
   }
   if (entrando) suja = true;
   render.render(cena, camera);
@@ -284,7 +285,8 @@ try {
   await Promise.all([document.fonts.load('800 60px Estreita').then(() => passo(35)), geometria('camisa').then(() => passo(70))]);
   const primeira = CENAS[Math.max(0, ativa)].peca; await peca(primeira); passo(100); carga.classList.add('pronta');
   if (location.hash) document.getElementById(location.hash.slice(1))?.dataset.i && scrollTo(0, posDe(+document.getElementById(location.hash.slice(1)).dataset.i));
-  requestAnimationFrame(quadro);
+  // só para gerar as fotos de estúdio (ferramentas/fotos.sh)
+  if (new URLSearchParams(location.search).has('estudio')) window.estudio = { render, cena, camera, luz, PECAS, peca, giraM }; else requestAnimationFrame(quadro);
   for (const id of Object.keys(PECAS)) await peca(id).catch(() => {});
 } catch (e) {
   // sem WebGL: mostra a foto da camisa

@@ -1,3 +1,5 @@
 node_modules
 *.pgm
 package-lock.json
+ferramentas/*.png
+ferramentas/e.json

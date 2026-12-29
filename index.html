@@ -10,16 +10,16 @@
 <link rel="icon" href="imagens/icone.png">
 <link rel="apple-touch-icon" href="imagens/icone.png">
 <link rel="preload" href="fontes/archivo-exp.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="vendor/three.min.js?v=2">
-<link rel="modulepreload" href="tecido.js?v=2">
-<link rel="modulepreload" href="modelos/camisa.js?v=2">
-<link rel="stylesheet" href="estilo.css?v=2">
+<link rel="modulepreload" href="vendor/three.min.js?v=3">
+<link rel="modulepreload" href="tecido.js?v=3">
+<link rel="modulepreload" href="modelos/camisa.js?v=3">
+<link rel="stylesheet" href="estilo.css?v=3">
 </head>
 <body>
 <header class="topo">
   <a class="marca" href="#inicio"><img src="imagens/escudo-p.webp" alt="" width="40" height="40"><span>NASH-MOB</span></a>
   <nav aria-label="Seções">
-    <a href="#principal">Uniforme</a><a href="#bandeiras">Bandeiras</a><a href="#transmissao">Transmissão</a>
+    <a href="#principal">Peças</a><a href="#conjunto">Conjunto</a><a href="#bandeiras">Bandeiras</a><a href="#transmissao">Transmissão</a>
   </nav>
 </header>
 
@@ -42,14 +42,14 @@
     <img class="reserva2d" id="reserva2d" alt="Camisa principal da NASH-MOB" hidden>
 
     <section class="painel capa" data-p>
-      <h1>O uniforme da NASH-MOB</h1>
-      <p>Camisa, casaco e calça em 3D. Arraste para girar.</p>
-      <a class="botao" href="#principal">Ver as peças</a>
+      <h1>O uniforme <span class="junto">da NASH-MOB</span></h1>
+      <div><p>Quatro peças para jogar, treinar e viajar com o time. Gire cada uma e veja seu nick nas costas.</p>
+      <a class="botao" href="#principal">Ver as peças</a></div>
     </section>
 
     <section class="painel" data-p>
       <h2>Camisa principal</h2>
-      <p>Preta, com lâminas roxas e prata subindo pelas laterais. Nas costas, o urso e o nick do jogador.</p>
+      <p>O urso rasga o preto pela lateral, e as garras seguem pela costura até as costas. Gola em V canelada.</p>
       <div class="nick">
         <label for="nick">Veja com o seu nick</label>
         <input id="nick" type="text" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="Seu nick" enterkeyhint="done">
@@ -59,19 +59,19 @@
 
     <section class="painel" data-p>
       <h2>Camisa reserva</h2>
-      <p>O mesmo corte em branco, para quando o adversário também joga de escuro. O nick continua com você.</p>
+      <p>O mesmo corte em branco, com uma garra preta entre as roxas. Seu nick continua nas costas.</p>
       <button class="virar" type="button"></button>
     </section>
 
     <section class="painel" data-p>
       <h2>Casaco</h2>
-      <p>Gola alta e zíper inteiro. As divisas no peito são as mesmas da flâmula do time.</p>
+      <p>Gola alta e zíper inteiro. Uma lâmina roxa com vivo prata desce do ombro até o punho.</p>
       <button class="virar" type="button"></button>
     </section>
 
     <section class="painel" data-p>
       <h2>Calça</h2>
-      <p>Jogger com punho no tornozelo e o nome do time descendo pela perna.</p>
+      <p>Jogger com cós e tornozelo canelados. A lâmina do casaco continua pela lateral da perna.</p>
       <button class="virar" type="button"></button>
     </section>
 
@@ -81,6 +81,26 @@
     <div class="carga" id="carga" role="status"><span></span><em>Carregando a camisa</em></div>
   </div>
 </div>
+
+<section class="conjunto" id="conjunto">
+  <h2>O conjunto completo</h2>
+  <ul>
+    <li><a href="#casaco"><img src="imagens/peca-casaco.webp" alt="Casaco preto com ombros e mangas roxos" width="785" height="800" loading="lazy"><span>Casaco</span></a></li>
+    <li><a href="#principal"><img src="imagens/peca-camisa.webp" alt="Camisa principal preta com garras roxas na lateral" width="785" height="800" loading="lazy"><span>Camisa principal</span></a></li>
+    <li><a href="#reserva"><img src="imagens/peca-branca.webp" alt="Camisa reserva branca com garras roxas e preta" width="785" height="800" loading="lazy"><span>Camisa reserva</span></a></li>
+    <li><a href="#calca"><img src="imagens/peca-calca.webp" alt="Calça preta com lâmina roxa na lateral" width="361" height="980" loading="lazy"><span>Calça</span></a></li>
+  </ul>
+</section>
+
+<section class="perto" id="perto">
+  <h2>De perto</h2>
+  <div class="mosaico">
+    <figure class="g1"><img src="imagens/perto-garras.webp" alt="Garras roxas com contorno prata na barra da camisa principal" width="1400" height="1260" loading="lazy"><figcaption>As garras atravessam a costura lateral sem emenda na estampa.</figcaption></figure>
+    <figure class="g2"><img src="imagens/perto-peito.webp" alt="Escudo do urso e nome do time no peito da camisa" width="1200" height="800" loading="lazy"><figcaption>Escudo no coração, nome do time no peito.</figcaption></figure>
+    <figure class="g3"><img src="imagens/perto-gola.webp" alt="Gola alta e zíper do casaco" width="1000" height="1000" loading="lazy"><figcaption>Gola alta com puxador roxo.</figcaption></figure>
+    <figure class="g4"><img src="imagens/perto-punho.webp" alt="Punho canelado do casaco" width="1000" height="1000" loading="lazy"><figcaption>Punho e barra canelados.</figcaption></figure>
+  </div>
+</section>
 
 <section class="bandeiras" id="bandeiras">
   <h2>Para levar na arquibancada</h2>
@@ -107,6 +127,6 @@
   <p class="nomao" aria-hidden="true">NASH-MOB</p>
   <div class="fim"><p>Time de Counter-Strike 2</p><a href="https://jabez-silva.github.io/nash-mob-site/">Site do time</a><a href="#inicio">Voltar ao início</a></div>
 </footer>
-<script type="module" src="uniforme.js?v=2"></script>
+<script type="module" src="uniforme.js?v=3"></script>
 </body>
 </html>

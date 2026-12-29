@@ -1,6 +1,6 @@
 // Tecido em tempo real. Cada peça tem algumas centenas de pontos ("ossos") ligados entre si;
 // eles sentem o giro, o mouse e o vento, e a placa de vídeo faz a malha inteira acompanhar.
-import * as T from './vendor/three.min.js?v=2';
+import * as T from './vendor/three.min.js?v=3';
 
 const PASSO = 1 / 120;
 
@@ -12,8 +12,8 @@ export class Tecido {
     this.q = new Float32Array(4 * n); for (let i = 0; i < n; i++) this.q[4 * i + 3] = 1;
     this.solto = Float32Array.from(d.solto, (v) => v / 255);
     // perto dos ombros o tecido é firme; na barra e nas mangas ele é solto
-    this.mola = this.solto.map((s) => 2600 * Math.pow(1 - s, 3) + 60 + 170 * (1 - s));
-    this.freio = this.mola.map((k) => 2 * 0.32 * Math.sqrt(k));
+    this.mola = this.solto.map((s) => 3200 * Math.pow(1 - s, 2) + 420);
+    this.freio = this.mola.map((k) => 2 * 0.8 * Math.sqrt(k));
     const m = this.liga.length / 2; this.comp = new Float32Array(m);
     const viz = Array.from({ length: n }, () => []);
     for (let k = 0; k < m; k++) {
@@ -36,7 +36,7 @@ export class Tecido {
     }
     if (this.novo) { this.novo = false; x.set(g); ant.set(g); v.fill(0); this.ossos(); return; }
     // o corpo leva a maior parte do giro; o resto vira atraso do tecido
-    for (let i = 0; i < n; i++) { const leva = 1 - 0.5 * solto[i]; for (let k = 3 * i; k < 3 * i + 3; k++) { x[k] += (g[k] - ant[k]) * leva; } }
+    for (let i = 0; i < n; i++) { const leva = 1 - 0.16 * solto[i]; for (let k = 3 * i; k < 3 * i + 3; k++) { x[k] += (g[k] - ant[k]) * leva; } }
     ant.set(g);
     this.resto = Math.min(this.resto + dt, PASSO * 5);
     const j = f.rajada;
@@ -51,7 +51,7 @@ export class Tecido {
         let fx = sopro * s * (o * 0.55 + Math.sin(t * 1.1) * 0.9) + f.ax * s, fy = f.ay * s, fz = sopro * s * (o + Math.sin(t * 0.8 + px * 3) * 0.8);
         if (j.forca > 0.01) {
           const dx = px - j.x, dy = py - j.y, w = Math.exp(-(dx * dx + dy * dy) / 0.034) * j.forca * s * (pz > -0.02 ? 1 : 0.35);
-          fx += j.vx * w * 13; fy += j.vy * w * 9; fz -= Math.hypot(j.vx, j.vy) * w * 12;
+          fx += j.vx * w * 5; fy += j.vy * w * 3; fz -= Math.hypot(j.vx, j.vy) * w * 5;
         }
         v[a] += (k * (g[a] - px) - c * v[a] + fx) * PASSO; v[a + 1] += (k * (g[a + 1] - py) - c * v[a + 1] + fy) * PASSO; v[a + 2] += (k * (g[a + 2] - pz) - c * v[a + 2] + fz) * PASSO;
         x[a] = px + v[a] * PASSO; x[a + 1] = py + v[a + 1] * PASSO; x[a + 2] = pz + v[a + 2] * PASSO;
@@ -65,9 +65,9 @@ export class Tecido {
       // o corpo invisível não deixa o tecido entrar, nem voar longe demais
       for (let i = 0; i < n; i++) {
         const a = 3 * i, N0 = nr[a], N1 = nr[a + 1], N2 = nr[a + 2], nx = M[0] * N0 + M[1] * N1 + M[2] * N2, ny = M[3] * N0 + M[4] * N1 + M[5] * N2, nz = M[6] * N0 + M[7] * N1 + M[8] * N2;
-        let dx = x[a] - g[a], dy = x[a + 1] - g[a + 1], dz = x[a + 2] - g[a + 2]; const dn = dx * nx + dy * ny + dz * nz, lim = -0.004 - 0.022 * solto[i];
+        let dx = x[a] - g[a], dy = x[a + 1] - g[a + 1], dz = x[a + 2] - g[a + 2]; const dn = dx * nx + dy * ny + dz * nz, lim = -0.003 - 0.01 * solto[i];
         if (dn < lim) { const e = lim - dn, vn = v[a] * nx + v[a + 1] * ny + v[a + 2] * nz; dx += nx * e; dy += ny * e; dz += nz * e; if (vn < 0) { v[a] -= vn * nx; v[a + 1] -= vn * ny; v[a + 2] -= vn * nz; } }
-        const l = Math.sqrt(dx * dx + dy * dy + dz * dz), mx = 0.002 + 0.11 * solto[i], f2 = l > mx ? mx / l : 1;
+        const l = Math.sqrt(dx * dx + dy * dy + dz * dz), mx = 0.001 + 0.03 * solto[i], f2 = l > mx ? mx / l : 1;
         if (f2 < 1) { v[a] *= 0.9; v[a + 1] *= 0.9; v[a + 2] *= 0.9; }
         x[a] = g[a] + dx * f2; x[a + 1] = g[a + 1] + dy * f2; x[a + 2] = g[a + 2] + dz * f2;
       }
