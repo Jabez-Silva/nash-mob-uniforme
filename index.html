@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>NASH-MOB: uniforme oficial</title>
+<meta name="claude:search" content="Página do uniforme do time de e-sports NASH-MOB. Mostra camisa principal, camisa reserva, casaco e calça em 3D, que a pessoa gira arrastando, com campo para ver o próprio nick nas costas da camisa. Também mostra bandeiras e peças de transmissão. Visual roxo, tipografia larga e pesada, animação guiada pela rolagem.">
+<meta name="description" content="O uniforme da NASH-MOB em 3D. Gire a camisa, o casaco e a calça e veja seu nick nas costas.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5d10cb">
+<link rel="icon" href="imagens/icone.png">
+<link rel="apple-touch-icon" href="imagens/icone.png">
+<link rel="preload" href="fontes/archivo-exp.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="vendor/three.min.js">
+<link rel="modulepreload" href="modelos/camisa.js">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="#inicio"><img src="imagens/escudo-p.webp" alt="" width="40" height="40"><span>NASH-MOB</span></a>
+  <nav aria-label="Seções">
+    <a href="#principal">Uniforme</a><a href="#bandeiras">Bandeiras</a><a href="#transmissao">Transmissão</a>
+  </nav>
+</header>
+
+<main>
+<div class="trilho" id="trilho">
+  <span class="ancora" id="inicio" data-i="0"></span>
+  <span class="ancora" id="principal" data-i="1"></span>
+  <span class="ancora" id="reserva" data-i="2"></span>
+  <span class="ancora" id="casaco" data-i="3"></span>
+  <span class="ancora" id="calca" data-i="4"></span>
+  <div class="palco" id="palco">
+    <div class="fundo" id="fundo" aria-hidden="true">
+      <svg class="lamina a" viewBox="0 0 600 900" preserveAspectRatio="none"><path d="M0 0H210L330 330L300 322L470 720L0 420Z"/></svg>
+      <svg class="lamina b" viewBox="0 0 600 900" preserveAspectRatio="none"><path d="M600 900H390L270 570L300 578L130 180L600 480Z"/></svg>
+    </div>
+    <div class="palavras" id="palavras" aria-hidden="true">
+      <b><i>NASH</i><i>MOB</i></b><b><i>PRINCIPAL</i></b><b><i>RESERVA</i></b><b><i>CASACO</i></b><b><i>CALÇA</i></b>
+    </div>
+    <canvas id="tela" tabindex="0" role="img" aria-label="Peça do uniforme em 3D. Use as setas esquerda e direita para girar."></canvas>
+    <img class="reserva2d" id="reserva2d" alt="Camisa principal da NASH-MOB" hidden>
+
+    <section class="painel capa" data-p>
+      <h1>O uniforme da NASH-MOB</h1>
+      <p>Camisa, casaco e calça em 3D. Arraste para girar.</p>
+      <a class="botao" href="#principal">Ver as peças</a>
+    </section>
+
+    <section class="painel" data-p>
+      <h2>Camisa principal</h2>
+      <p>Preta, com lâminas roxas e prata subindo pelas laterais. Nas costas, o urso e o nick do jogador.</p>
+      <div class="nick">
+        <label for="nick">Veja com o seu nick</label>
+        <input id="nick" type="text" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="Seu nick" enterkeyhint="done">
+      </div>
+      <button class="virar" type="button"></button>
+    </section>
+
+    <section class="painel" data-p>
+      <h2>Camisa reserva</h2>
+      <p>O mesmo corte em branco, para quando o adversário também joga de escuro. O nick continua com você.</p>
+      <button class="virar" type="button"></button>
+    </section>
+
+    <section class="painel" data-p>
+      <h2>Casaco</h2>
+      <p>Gola alta e zíper inteiro. As divisas no peito são as mesmas da flâmula do time.</p>
+      <button class="virar" type="button"></button>
+    </section>
+
+    <section class="painel" data-p>
+      <h2>Calça</h2>
+      <p>Jogger com punho no tornozelo e o nome do time descendo pela perna.</p>
+      <button class="virar" type="button"></button>
+    </section>
+
+    <div class="trocas" id="trocas" role="group" aria-label="Escolher peça">
+      <a href="#principal">Principal</a><a href="#reserva">Reserva</a><a href="#casaco">Casaco</a><a href="#calca">Calça</a>
+    </div>
+    <div class="carga" id="carga" role="status"><span></span><em>Carregando a camisa</em></div>
+  </div>
+</div>
+
+<section class="bandeiras" id="bandeiras">
+  <h2>Para levar na arquibancada</h2>
+  <figure class="faixa" data-r><img src="imagens/faixa.webp" srcset="imagens/faixa-p.webp 800w, imagens/faixa.webp 1600w" sizes="92vw" alt="Faixa preta com o escudo do urso no centro e lâminas roxas e prata nas laterais" width="1600" height="1000" loading="lazy"></figure>
+  <div class="trio">
+    <figure data-r><img src="imagens/flamula1.webp" srcset="imagens/flamula1-p.webp 400w, imagens/flamula1.webp 800w" sizes="(max-width:760px) 45vw, 25vw" alt="Flâmula preta com borda roxa e o escudo do urso" width="800" height="1300" loading="lazy"><figcaption>Flâmula preta</figcaption></figure>
+    <figure data-r><img src="imagens/haste.webp" srcset="imagens/haste-p.webp 800w, imagens/haste.webp 1300w" sizes="(max-width:760px) 90vw, 42vw" alt="Bandeira da NASH-MOB tremulando em uma haste" width="1300" height="1200" loading="lazy"><figcaption>Bandeira de haste</figcaption></figure>
+    <figure data-r><img src="imagens/flamula2.webp" srcset="imagens/flamula2-p.webp 400w, imagens/flamula2.webp 800w" sizes="(max-width:760px) 45vw, 25vw" alt="Flâmula roxa com o escudo do urso" width="800" height="1300" loading="lazy"><figcaption>Flâmula roxa</figcaption></figure>
+  </div>
+</section>
+
+<section class="transmissao" id="transmissao">
+  <div class="texto"><h2>Pronto para entrar ao vivo</h2><p>Moldura de câmera, barra com o nick e divisória, com fundo transparente para usar no OBS.</p></div>
+  <div class="cena" data-r>
+    <img class="moldura" src="imagens/moldura-webcam.webp" srcset="imagens/moldura-webcam-p.webp 960w, imagens/moldura-webcam.webp 1920w" sizes="92vw" alt="Moldura de webcam roxa, preta e prata com o escudo na base" width="1920" height="1160" loading="lazy">
+    <img class="barra" src="imagens/barra-nome.webp" srcset="imagens/barra-nome-p.webp 800w, imagens/barra-nome.webp 1920w" sizes="(max-width:760px) 68vw, 640px" alt="Barra de nome com o escudo, o texto Seu nick e NASH-MOB E-SPORTS" width="1920" height="420" loading="lazy">
+  </div>
+  <img class="divisoria" src="imagens/divisoria.webp" srcset="imagens/divisoria-p.webp 960w, imagens/divisoria.webp 1920w" sizes="92vw" alt="Divisória com o escudo no centro" width="1920" height="300" loading="lazy">
+</section>
+</main>
+
+<footer>
+  <div class="olhos" data-r><img src="imagens/faixa-olhos.webp" alt="Os olhos do urso da NASH-MOB" width="1920" height="320" loading="lazy"></div>
+  <p class="nomao" aria-hidden="true">NASH-MOB</p>
+  <div class="fim"><p>Time de Counter-Strike 2</p><a href="https://jabez-silva.github.io/nash-mob-site/">Site do time</a><a href="#inicio">Voltar ao início</a></div>
+</footer>
+<script type="module" src="uniforme.js"></script>
+</body>
+</html>
