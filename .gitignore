@@ -3,3 +3,4 @@ node_modules
 package-lock.json
 ferramentas/*.png
 ferramentas/e.json
+ferramentas/glb/

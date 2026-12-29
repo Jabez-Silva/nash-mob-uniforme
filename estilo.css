@@ -191,3 +191,9 @@ footer{background:var(--preto);overflow:clip}
 .palco.dia .fundo::after{background:radial-gradient(60% 70% at var(--foco,69%) 46%,#ffffff59,transparent 70%)}
 .g1 img{object-position:50% 100%}
 @media(max-width:760px){.capa h1{width:auto;max-width:14ch}}
+
+/* versão 4: camisas e moletom */
+.conjunto ul{grid-template-columns:1fr 1.02fr 1fr;gap:clamp(8px,2.4vw,44px);max-width:1280px;margin-inline:auto}
+.creditos{font-size:14px;opacity:.75;margin:28px 0 0;padding:0 var(--margem)}.creditos a{color:inherit}
+@media(max-width:760px){.conjunto ul{grid-template-columns:1fr 1fr}.conjunto li:nth-child(2){grid-column:1/-1;order:-1}.conjunto li:nth-child(2) img{width:72%;margin:auto}.conjunto li:last-child img{width:100%}}
+.palavras .longa{font-size:.86em}
