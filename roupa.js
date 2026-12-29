@@ -1,5 +1,5 @@
 // Tecido na placa de vídeo: trama, canelado e um balanço bem leve.
-import { Vector2, Vector3 } from './vendor/three.min.js?v=4';
+import { Vector2, Vector3 } from './vendor/three.min.js?v=5';
 
 // Um balanço por peça: a mola guarda o atraso da barra e das mangas.
 export class Balanco {

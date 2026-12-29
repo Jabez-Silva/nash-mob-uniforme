@@ -15,18 +15,21 @@ const escudo=(c,x,y,l)=>c.drawImage(urso,x-l/2,y-l/2,l,l);
 function folha(q,f,p,des){const k=document.createElement('canvas');k.width=k.height=N;const c=k.getContext('2d'),E=N/(M[q].W*1000);c.fillStyle=p.base;c.fillRect(0,0,N,N);
  for(const m of M[q].paineis){if(m.folha!==f)continue;c.save();c.scale(E,E);c.translate(m.x*1000,m.y*1000);const w=m.w*1000,h=m.h*1000;c.beginPath();c.rect(-3.9,-3.9,w+7.8,h+7.8);c.clip();c.fillStyle=p.base;c.fillRect(-5,-5,w+10,h+10);if(m.n==='cor'){c.fillStyle=p.fio;c.fillRect(-5,-5,w+10,h+10)}else des(c,m.n,w,h,p);
   c.restore()}return k}
-function camisa(c,n,w,h,p){
- if(n==='frente'){
-  // quatro garras: entram pela lateral e correm para a barra
-  corte(c,w+90,300,120,h+46,40,-34,p.r1,p.r2);corte(c,w+80,425,240,h+60,31,-28,p.r2,p.r2);corte(c,w+70,535,360,h+60,22,-20,p.r3,p.r3);corte(c,w+90,262,150,h-40,3,-52,p.fio);
-  corte(c,-60,540,140,h+60,20,14,p.r2,p.r3);
-  escudo(c,w/2+100,232,72);texto(c,'NASH-MOB',w/2+1,322,268,p.letra)}
- else if(n==='costas'){
-  corte(c,-90,250,300,h+56,40,30,p.r1,p.r2);corte(c,-80,378,205,h+60,31,24,p.r2,p.r2);corte(c,-70,490,110,h+60,22,16,p.r3,p.r3);corte(c,-90,212,345,h-6,3,44,p.fio);corte(c,w+60,540,w-130,h+60,20,-14,p.r2,p.r3);
-  escudo(c,w/2+2,335,215);texto(c,'NASH-MOB',w/2+2,482,150,p.letra)}
- else if(/manga/.test(n)){const g=c.createLinearGradient(0,10,0,h-10);g.addColorStop(0,p.base);g.addColorStop(.3,p.base);g.addColorStop(.92,p.r1);g.addColorStop(1,p.r1);c.fillStyle=g;c.fillRect(-9,-9,w+18,h+18);const s=n==='mangaE'?1:-1;for(let i=-1;i<5;i++)corte(c,w/2+s*(-150+i*78),h*.30,w/2+s*(-215+i*78),h+14,8.5,-s*7,p.base);
-  c.fillStyle=p.punho;c.fillRect(-9,h-17,w+18,30);c.fillStyle=p.fio;c.fillRect(-9,h-20.4,w+18,3.4)}
- else{c.fillStyle=p.gola;c.fillRect(-9,-9,w+18,h+18)}}
+const forma=(c,cor,...P)=>{c.fillStyle=cor;c.beginPath();P.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.closePath();c.fill()};
+const espelha=(c,w,f)=>{f();c.save();c.translate(w,0);c.scale(-1,1);f();c.restore()};
+// barra em curva, com um filete solto por cima
+function barra(c,w,h,lado,meio,p){const arco=d=>{c.beginPath();c.moveTo(-9,lado-d);c.bezierCurveTo(w*.13,meio-32-d,w*.3,meio-d,w/2,meio-d);c.bezierCurveTo(w*.7,meio-d,w*.87,meio-32-d,w+9,lado-d)};
+ const g=c.createLinearGradient(0,lado,0,h);g.addColorStop(0,p.r1);g.addColorStop(1,p.r2);arco(0);c.lineTo(w+9,h+9);c.lineTo(-9,h+9);c.closePath();c.fillStyle=g;c.fill();arco(9);c.strokeStyle=p.fio;c.lineWidth=2.6;c.stroke()}
+function camisa(c,n,w,h,p){const m=w/2,g=c.createLinearGradient(0,0,0,340);g.addColorStop(0,p.r1);g.addColorStop(1,p.r2);
+ if(n==='frente'){barra(c,w,h,480,676,p);
+  // lâminas: saem da gola, dobram no peito e afinam até a ponta
+  espelha(c,w,()=>{forma(c,g,[150,-6],[194,44],[150,166],[184,366],[114,152]);forma(c,p.fio,[101,152],[105.5,152],[172,350])});
+  texto(c,'NASH-MOB',m,236,226,p.letra);escudo(c,m+146,686,62)}
+ else if(n==='costas'){barra(c,w,h,480,634,p);
+  espelha(c,w,()=>{forma(c,g,[150,-6],[196,28],[154,162],[236,618],[118,150]);forma(c,p.fio,[105,150],[109.5,150],[214,552])});
+  escudo(c,m,122,126);c.save();c.font='900 60px Larga';c.textAlign='center';c.fillStyle=p.letra;[...'NASHMOB'].forEach((l,i)=>c.fillText(l,m,248+i*49+(i>3?14:0)));c.restore()}
+ else if(/manga/.test(n)){c.fillStyle=p.r2;c.fillRect(-9,h-33,w+18,50);c.fillStyle=p.fio;c.fillRect(-9,h-39,w+18,2.6)}
+ else{c.fillStyle=p.r1;c.fillRect(-9,-9,w+18,h+18)}}
 function moletom(c,n,w,h,p){
  if(n==='frente')texto(c,'NASH-MOB',w/2+8,232,252,p.letra);
  else if(n==='costas'){escudo(c,w/2,275,236);texto(c,'NASH-MOB',w/2,440,212,p.letra)}

@@ -10,11 +10,11 @@
 <link rel="icon" href="imagens/icone.png">
 <link rel="apple-touch-icon" href="imagens/icone.png">
 <link rel="preload" href="fontes/archivo-exp.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="vendor/three.min.js?v=4">
-<link rel="modulepreload" href="roupa.js?v=4">
-<link rel="modulepreload" href="vendor/meshopt_decoder.js?v=4">
-<link rel="preload" href="modelos/camisa.bin?v=4" as="fetch" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=4">
+<link rel="modulepreload" href="vendor/three.min.js?v=5">
+<link rel="modulepreload" href="roupa.js?v=5">
+<link rel="modulepreload" href="vendor/meshopt_decoder.js?v=5">
+<link rel="preload" href="modelos/camisa.bin?v=5" as="fetch" crossorigin>
+<link rel="stylesheet" href="estilo.css?v=5">
 </head>
 <body>
 <header class="topo">
@@ -49,7 +49,7 @@
 
     <section class="painel" data-p>
       <h2>Camisa principal</h2>
-      <p>Garras roxas cortam a lateral e continuam nas costas. As mangas vão do preto ao roxo, com punho e filete prata.</p>
+      <p>Gola em V, lâminas roxas que descem dos ombros e barra em curva. Nas costas, o nome do time na vertical e o seu nick.</p>
       <div class="nick">
         <label for="nick">Veja com o seu nick</label>
         <input id="nick" type="text" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="Seu nick" enterkeyhint="done">
@@ -59,7 +59,7 @@
 
     <section class="painel" data-p>
       <h2>Camisa reserva</h2>
-      <p>O mesmo corte em branco, com garras roxas e punhos pretos. Seu nick continua nas costas.</p>
+      <p>O mesmo corte em branco, com lâminas e barra roxas. Seu nick continua nas costas.</p>
       <button class="virar" type="button"></button>
     </section>
 
@@ -79,19 +79,19 @@
 <section class="conjunto" id="conjunto">
   <h2>O conjunto completo</h2>
   <ul>
-    <li><a href="#principal"><img src="imagens/peca-camisa.webp" alt="Camisa principal preta com garras roxas na lateral" width="720" height="993" loading="lazy"><span>Camisa principal</span></a></li>
+    <li><a href="#principal"><img src="imagens/peca-camisa.webp" alt="Camisa principal preta com gola em V, lâminas roxas e barra roxa em curva" width="720" height="798" loading="lazy"><span>Camisa principal</span></a></li>
     <li><a href="#moletom"><img src="imagens/peca-moletom.webp" alt="Moletom preto com capuz, escudo do urso e nome do time no peito" width="720" height="1278" loading="lazy"><span>Moletom</span></a></li>
-    <li><a href="#reserva"><img src="imagens/peca-branca.webp" alt="Camisa reserva branca com garras roxas" width="720" height="999" loading="lazy"><span>Camisa reserva</span></a></li>
+    <li><a href="#reserva"><img src="imagens/peca-branca.webp" alt="Costas da camisa reserva branca, com o urso, o nome do time na vertical e o nick na barra" width="720" height="815" loading="lazy"><span>Camisa reserva</span></a></li>
   </ul>
 </section>
 
 <section class="perto" id="perto">
   <h2>De perto</h2>
   <div class="mosaico">
-    <figure class="g1"><img src="imagens/perto-garras.webp" alt="Garras roxas na barra da camisa principal" width="1400" height="1260" loading="lazy"><figcaption>As garras passam da frente para as costas.</figcaption></figure>
-    <figure class="g2"><img src="imagens/perto-peito.webp" alt="Escudo do urso e nome do time no peito da camisa" width="1200" height="800" loading="lazy"><figcaption>Escudo no coração, nome do time no peito.</figcaption></figure>
+    <figure class="g1"><img src="imagens/perto-garras.webp" alt="Barra roxa em curva e escudo do urso na camisa principal" width="1400" height="1260" loading="lazy"><figcaption>Barra em curva com filete prata e o escudo do urso.</figcaption></figure>
+    <figure class="g2"><img src="imagens/perto-peito.webp" alt="Gola em V e lâminas roxas no peito da camisa" width="1200" height="800" loading="lazy"><figcaption>As lâminas saem da gola em V e emolduram o nome.</figcaption></figure>
     <figure class="g3"><img src="imagens/perto-capuz.webp" alt="Capuz do moletom com forro roxo" width="1000" height="1000" loading="lazy"><figcaption>Capuz com forro roxo.</figcaption></figure>
-    <figure class="g4"><img src="imagens/perto-manga.webp" alt="Manga da camisa com degradê roxo e filete prata" width="1000" height="1000" loading="lazy"><figcaption>Manga com filete prata.</figcaption></figure>
+    <figure class="g4"><img src="imagens/perto-costas.webp" alt="Escudo do urso no alto das costas da camisa reserva" width="1000" height="1000" loading="lazy"><figcaption>O urso no alto das costas.</figcaption></figure>
   </div>
 </section>
 
@@ -119,8 +119,8 @@
   <div class="olhos" data-r><img src="imagens/faixa-olhos.webp" alt="Os olhos do urso da NASH-MOB" width="1920" height="320" loading="lazy"></div>
   <p class="nomao" aria-hidden="true">NASH-MOB</p>
   <div class="fim"><p>Time de Counter-Strike 2</p><a href="https://jabez-silva.github.io/nash-mob-site/">Site do time</a><a href="#inicio">Voltar ao início</a></div>
-  <p class="creditos">Modelos 3D adaptados: camisa de <a href="https://sketchfab.com/3d-models/1d43be1db93143ea8cc35bb5fb339ad1">PROXY</a> e moletom de <a href="https://sketchfab.com/3d-models/hoodie-97611a53e3b846f69e0655b210f72b2f">Virtual Pandora</a>, licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">CC BY 4.0</a>.</p>
+  <p class="creditos">Modelos 3D adaptados: camisa de <a href="https://sketchfab.com/3d-models/batang-pinoy-775030800f694325afa11bf0a2be67b3">Sev</a> e moletom de <a href="https://sketchfab.com/3d-models/hoodie-97611a53e3b846f69e0655b210f72b2f">Virtual Pandora</a>, licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">CC BY 4.0</a>.</p>
 </footer>
-<script type="module" src="uniforme.js?v=4"></script>
+<script type="module" src="uniforme.js?v=5"></script>
 </body>
 </html>

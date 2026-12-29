@@ -1,7 +1,7 @@
 // Uniforme da NASH-MOB em 3D: a rolagem troca de peça, o arraste gira.
-import * as T from './vendor/three.min.js?v=4';
-import { MeshoptDecoder } from './vendor/meshopt_decoder.js?v=4';
-import { Balanco, veste } from './roupa.js?v=4';
+import * as T from './vendor/three.min.js?v=5';
+import { MeshoptDecoder } from './vendor/meshopt_decoder.js?v=5';
+import { Balanco, veste } from './roupa.js?v=5';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 // Tela pequena: texturas de 1024 px, um quarto da memória de vídeo.
@@ -18,7 +18,7 @@ const CENAS = [
 ];
 const PECAS = {
   camisa: { malha: 'camisa', tam: 1.12, de: 0, ate: 1, nick: '#f7f4fc', aspero: 0.78, veludo: '#8d7bb0', trama: 'malha', forro: '#1c1627' },
-  branca: { malha: 'camisa', tam: 1.12, de: 2, ate: 2, nick: '#17111f', aspero: 0.82, veludo: '#ffffff', tom: '#eeeaf4', trama: 'malha', forro: '#b9b1c8' },
+  branca: { malha: 'camisa', tam: 1.12, de: 2, ate: 2, nick: '#f7f4fc', aspero: 0.82, veludo: '#ffffff', tom: '#eeeaf4', trama: 'malha', forro: '#b9b1c8' },
   moletom: { malha: 'moletom', tam: 0.86, de: 3, ate: 3, aspero: 0.95, veludo: '#9a86c4', trama: 'moletom', forro: '#5a20b8' },
 };
 
@@ -126,7 +126,7 @@ function luzes() {
   cena.add(luz, luz.target);
 }
 function geometria(nome) {
-  return (malhas[nome] ??= Promise.all([fetch(`./modelos/${nome}.bin?v=4`).then((r) => { if (!r.ok) throw new Error(`modelo ${nome}: ${r.status}`); return r.arrayBuffer(); }), MeshoptDecoder.ready]).then(([b]) => {
+  return (malhas[nome] ??= Promise.all([fetch(`./modelos/${nome}.bin?v=5`).then((r) => { if (!r.ok) throw new Error(`modelo ${nome}: ${r.status}`); return r.arrayBuffer(); }), MeshoptDecoder.ready]).then(([b]) => {
     const [n, ni, corte, ...tam] = new Uint32Array(b, 0, 8), g = new T.BufferGeometry(); let p = 32;
     const le = (k, passo) => { const u = new Uint8Array(n * passo); MeshoptDecoder.decodeVertexBuffer(u, n, passo, new Uint8Array(b, p, tam[k])); p += tam[k]; return u.buffer; };
     const pos = new Int16Array(le(0, 8)), nor = new Int8Array(le(1, 4)), uv = new Uint16Array(le(2, 4)), extra = new Uint8Array(le(3, 4)), idx = new Uint8Array(ni * 4);
@@ -162,7 +162,7 @@ function tramaTecido(tipo) {
 function peca(id) {
   return (pronta[id] ??= (async () => {
     const o = PECAS[id];
-    const [g, f, v] = await Promise.all([geometria(o.malha), ...['f', 'b'].map((l) => imagem(`texturas/${id}_${l}${leve}.webp?v=4`))]);
+    const [g, f, v] = await Promise.all([geometria(o.malha), ...['f', 'b'].map((l) => imagem(`texturas/${id}_${l}${leve}.webp?v=5`))]);
     const bal = new Balanco(), tr = tramaTecido(o.trama), base = { color: o.tom ?? '#ffffff', vertexColors: true, roughness: o.aspero };
     // no computador o tecido ganha o brilho aveludado das bordas (sheen); no celular, material mais leve
     const mat = (t) => veste(leve ? new T.MeshStandardMaterial({ ...base, map: t })
@@ -189,9 +189,9 @@ function escreve(o) {
   if (!o.base) return;
   const x = o.tela.getContext('2d'), s = o.tela.width, t = (campo.value.trim() || 'Seu nick').toUpperCase();
   x.drawImage(o.base, 0, 0); x.fillStyle = o.nick; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-  let px = s * 0.072; x.font = `800 ${px}px Estreita`;
-  const max = s * 0.305, w = x.measureText(t).width; if (w > max) { px *= max / w; x.font = `800 ${px}px Estreita`; }
-  x.fillText(t, s * 0.2965, s * 0.176); o.tex.needsUpdate = true; pinta();
+  let px = s * 0.045; x.font = `800 ${px}px Estreita`;
+  const max = s * 0.225, w = x.measureText(t).width; if (w > max) { px *= max / w; x.font = `800 ${px}px Estreita`; }
+  x.fillText(t, s * 0.288, s * 0.681); o.tex.needsUpdate = true; pinta();
 }
 campo.addEventListener('input', () => {
   escreve(PECAS.camisa); escreve(PECAS.branca);

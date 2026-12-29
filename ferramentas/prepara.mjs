@@ -6,7 +6,7 @@ const PLANO={
  // [nome do painel, ilha, folha, x, y (canto sup. esq. em 0..1), escala]
  camisa:{src:'psg',tri:62000,frente:0,esc:2.08,paineis:[['frente',null,0,.012,.012],['costas',null,1,.012,.012],['mangaD',2,0,null,null],['mangaE',3,0,null,null]]},
 };
-const nome=process.argv[2],src=nome==='camisa'?'psg':'pandora',ALVO=nome==='camisa'?+(process.env.A||108000):70000;
+const nome=process.argv[2],src=nome==='camisa'?'pinoy':'pandora',ALVO=nome==='camisa'?+(process.env.A||108000):70000;
 const d=ilhas(carrega(src));let {P,U,N,I,C}=d;const nv=C.length;
 // frente para +z, y para cima, centrado, altura em metros "reais"
 {let mn=[9e9,9e9,9e9],mx=[-9e9,-9e9,-9e9];for(let i=0;i<nv;i++)for(let a=0;a<3;a++){mn[a]=Math.min(mn[a],P[3*i+a]);mx[a]=Math.max(mx[a],P[3*i+a])}const alt=nome==='camisa'?.74:.98,k=alt/(mx[1]-mn[1]);for(let i=0;i<nv;i++)for(let a=0;a<3;a++)P[3*i+a]=(P[3*i+a]-(mn[a]+mx[a])/2)*k}
