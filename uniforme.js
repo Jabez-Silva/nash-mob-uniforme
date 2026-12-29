@@ -1,5 +1,6 @@
 // Uniforme da NASH-MOB em 3D: a rolagem troca de peça, o arraste gira.
-import * as T from './vendor/three.min.js';
+import * as T from './vendor/three.min.js?v=2';
+import { Tecido, veste } from './tecido.js?v=2';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 // Tela pequena: texturas de 1024 px, um quarto da memória de vídeo.
@@ -16,10 +17,10 @@ const CENAS = [
   { peca: 'calca', cor: '#4a09b0', giro: -0.45 },
 ];
 const PECAS = {
-  camisa: { malha: 'camisa', tam: 1, de: 0, ate: 1, nick: '#f4effb', liso: 0.72 },
-  branca: { malha: 'camisa', tam: 1, de: 2, ate: 2, nick: '#1a0c2b', liso: 0.8, tom: '#ece7f3' },
-  casaco: { malha: 'casaco', tam: 1.06, de: 3, ate: 3, liso: 0.5 },
-  calca: { malha: 'calca', tam: 0.9, de: 4, ate: 4, liso: 0.66 },
+  camisa: { malha: 'camisa', tam: 1.1, de: 0, ate: 1, nick: '#f4effb', liso: 0.62, trama: 'malha', forro: '#17131f' },
+  branca: { malha: 'camisa', tam: 1.1, de: 2, ate: 2, nick: '#1a0c2b', liso: 0.68, tom: '#e9e4f0', trama: 'malha', forro: '#a79fb8' },
+  casaco: { malha: 'casaco', tam: 1.1, de: 3, ate: 3, liso: 0.5, trama: 'sarja', forro: '#120d1b' },
+  calca: { malha: 'calca', tam: 0.84, de: 4, ate: 4, liso: 0.56, trama: 'sarja', forro: '#120d1b' },
 };
 
 const trilho = $('#trilho'), palco = $('#palco'), tela = $('#tela'), carga = $('#carga');
@@ -101,8 +102,17 @@ function rotulo() {
   if (t !== tRotulo) { tRotulo = t; virar.forEach((b) => (b.textContent = t)); }
 }
 
+/* mouse: a peça acompanha de leve e o tecido sente a passagem ------------ */
+const mouse = { x: 0, y: 0, px: 0, py: 0, t: 0, vx: 0, vy: 0, tem: false }, olha = { x: 0, y: 0, vx: 0, vy: 0 };
+addEventListener('pointermove', (e) => {
+  const x = (e.clientX / innerWidth) * 2 - 1, y = 1 - (e.clientY / innerHeight) * 2, dt = Math.max(4, e.timeStamp - mouse.t) / 1000;
+  if (mouse.tem && dt < 0.12) { mouse.vx += ((x - mouse.x) / dt - mouse.vx) * 0.4; mouse.vy += ((y - mouse.y) / dt - mouse.vy) * 0.4; }
+  mouse.x = x; mouse.y = y; mouse.t = e.timeStamp; mouse.tem = true;
+  if (e.pointerType !== 'touch') { mouse.px = x; mouse.py = y; }
+}, { passive: true });
+
 /* cena 3D -------------------------------------------------- */
-let render, cena, camera, larg = 1, alt = 1, folga = 0, W = 1, H = 1, suja = true;
+let render, cena, camera, luz, larg = 1, alt = 1, folga = 0, W = 1, H = 1, suja = true;
 const sonda = document.createElement('div'); sonda.style.cssText = 'position:absolute;visibility:hidden;height:var(--folga)'; palco.append(sonda);
 const pronta = {}, malhas = {}, cores = CENAS.map((c) => new T.Color(c.cor)), corBg = new T.Color();
 const pinta = () => (suja = true);
@@ -112,46 +122,70 @@ function luzes() {
   const s = new T.Scene(), g = new T.PlaneGeometry(1, 1);
   s.background = new T.Color(0.10, 0.07, 0.16);
   const painel = (x, y, z, w, h, c, k) => { const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide })); m.position.set(x, y, z); m.scale.set(w, h, 1); m.lookAt(0, 0, 0); s.add(m); };
-  painel(-4, 4, 4, 4, 4, '#ffffff', 5); painel(5, 1.5, 3, 2.5, 5, '#efe6ff', 2.2); painel(-4, 1, -4, 2, 6, '#b27bff', 7); painel(4, 1, -4, 2, 6, '#b27bff', 7); painel(0, 6, 0, 5, 2, '#ffffff', 3);
-  const p = new T.PMREMGenerator(render); cena.environment = p.fromScene(s, 0.03).texture; cena.environmentIntensity = 0.75; p.dispose();
-  const l = new T.DirectionalLight('#ffffff', 1.9); l.position.set(-2, 2.6, 4); cena.add(l);
+  painel(-5, 3, 2.5, 2.5, 5, '#ffffff', 6); painel(5, 1.5, 2.5, 1.6, 5, '#efe6ff', 3); painel(-4, 1, -4, 2, 6, '#b27bff', 7); painel(4, 1, -4, 2, 6, '#b27bff', 7); painel(0, 6, 0, 5, 2, '#ffffff', 3);
+  const p = new T.PMREMGenerator(render); cena.environment = p.fromScene(s, 0.03).texture; cena.environmentIntensity = 0.62; p.dispose();
+  // luz principal bem de lado: é ela que desenha as dobras
+  luz = new T.DirectionalLight('#fffaf2', 3.3); luz.position.set(-3.4, 3.1, 3.2); luz.castShadow = true;
+  luz.shadow.mapSize.setScalar(leve ? 1024 : 2048); luz.shadow.bias = -0.0006; luz.shadow.normalBias = 0.012; luz.shadow.radius = 3;
+  Object.assign(luz.shadow.camera, { left: -1.15, right: 1.15, top: 1.15, bottom: -1.15, near: 1, far: 9 });
+  render.shadowMap.enabled = true; render.shadowMap.type = T.PCFShadowMap;
+  cena.add(luz, luz.target);
 }
 const bytes = (s, C) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new C(u.buffer); };
 function geometria(nome) {
-  return (malhas[nome] ??= import(`./modelos/${nome}.js`).then(({ default: d }) => {
-    const g = new T.BufferGeometry(), ao = bytes(d.ao, Uint8Array), n = d.verts, cor = new Uint8Array(n * 3), p16 = bytes(d.pos, Int16Array), p = new Float32Array(n * 3);
-    for (let i = 0; i < n * 3; i++) p[i] = p16[i] / 32767;
-    for (let i = 0; i < n; i++) cor.fill(255 * Math.pow(ao[i] / 255, 1.5), i * 3, i * 3 + 3);
-    g.setAttribute('position', new T.BufferAttribute(p, 3));
-    g.setAttribute('normal', new T.BufferAttribute(bytes(d.nor, Int8Array), 3, true));
+  return (malhas[nome] ??= import(`./modelos/${nome}.js?v=2`).then(({ default: d }) => {
+    const g = new T.BufferGeometry(), ao = bytes(d.ao, Uint8Array), n = d.verts, cor = new Uint8Array(n * 3);
+    for (let i = 0; i < n; i++) cor.fill(255 * (0.2 + 0.8 * Math.pow(ao[i] / 255, 1.25)), i * 3, i * 3 + 3);
+    g.setAttribute('position', new T.BufferAttribute(bytes(d.pos, Int16Array), 3, true));
+    g.setAttribute('normal', new T.BufferAttribute(bytes(d.nor, Int16Array), 3, true));
     g.setAttribute('uv', new T.BufferAttribute(bytes(d.uv, Uint16Array), 2, true));
     g.setAttribute('color', new T.BufferAttribute(cor, 3, true));
-    const idx = bytes(d.idx, Uint16Array);
+    g.setAttribute('osso', new T.BufferAttribute(bytes(d.osso, Uint16Array), 4));
+    g.setAttribute('peso', new T.BufferAttribute(bytes(d.peso, Uint8Array), 4, true));
+    const idx = bytes(d.idx, Uint16Array), real = (s) => Float32Array.from(bytes(s, Int16Array), (v) => v / 32767);
     g.setIndex(new T.BufferAttribute(idx, 1));
     g.addGroup(0, d.corte, 0); g.addGroup(d.corte, idx.length - d.corte, 1);
+    g.tecido = { r: real(d.ossos), n: real(d.ossosN), solto: bytes(d.solto, Uint8Array), liga: bytes(d.liga, Uint16Array) };
     return g;
   }));
 }
 const imagem = (src) => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = src; });
 const textura = (fonte) => { const t = new T.CanvasTexture(fonte); t.colorSpace = T.SRGBColorSpace; t.anisotropy = Math.min(8, render.capabilities.getMaxAnisotropy()); return t; };
-let trama;
-function tramaTecido() {
-  if (trama) return trama;
-  const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d');
-  x.fillStyle = '#999'; x.fillRect(0, 0, 32, 32); x.fillStyle = '#444';
-  for (const [a, b] of [[8, 8], [24, 24]]) { x.beginPath(); x.ellipse(a, b, 4, 6, 0, 0, 7); x.fill(); }
-  trama = new T.CanvasTexture(c); trama.wrapS = trama.wrapT = T.RepeatWrapping; trama.repeat.set(170, 170); return trama;
+// tramas: "malha" esportiva com furinhos e "sarja" do agasalho
+const tramas = {};
+function tramaTecido(tipo) {
+  if (tramas[tipo]) return tramas[tipo];
+  const N = 128, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), im = x.createImageData(N, N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    let h; const u = (i / N) * 2 * Math.PI, v = (j / N) * 2 * Math.PI;
+    if (tipo === 'malha') { // colunas de ponto com furo entre elas, em quincôncio
+      const par = Math.cos(4 * u) > 0 ? 0 : Math.PI, furo = Math.max(0, Math.abs(Math.cos(2 * u)) * 0.5 + 0.5 * Math.cos(4 * v + par)) ** 3;
+      h = 0.92 - 0.72 * furo + 0.08 * Math.cos(16 * u);
+    } else h = 0.62 + 0.3 * Math.cos(6 * u + 0.5 * Math.sin(12 * v)) + 0.08 * Math.cos(12 * v);
+    const k = 4 * (j * N + i); im.data[k] = im.data[k + 1] = im.data[k + 2] = 255 * limita(h, 0, 1); im.data[k + 3] = 255;
+  }
+  x.putImageData(im, 0, 0);
+  const mapa = new T.CanvasTexture(c); mapa.wrapS = mapa.wrapT = T.RepeatWrapping; mapa.anisotropy = 8;
+  return (tramas[tipo] = { mapa, repete: tipo === 'malha' ? 78 : 95, forca: tipo === 'malha' ? 0.28 : 0.2 });
 }
 function peca(id) {
   return (pronta[id] ??= (async () => {
     const o = PECAS[id];
-    const [g, f, v] = await Promise.all([geometria(o.malha), imagem(`texturas/${id}_f${leve}.webp`), imagem(`texturas/${id}_b${leve}.webp`)]);
-    const mat = (t) => new T.MeshStandardMaterial({ map: t, color: o.tom ?? '#ffffff', vertexColors: true, roughness: o.liso, bumpMap: tramaTecido(), bumpScale: 0.35 });
+    const [g, f, v, rf, rb] = await Promise.all([geometria(o.malha), ...[`${id}_f${leve}`, `${id}_b${leve}`, `${o.malha}_f_relevo`, `${o.malha}_b_relevo`].map((a) => imagem(`texturas/${a}.webp`))]);
+    const tecido = new Tecido(g.tecido), tr = tramaTecido(o.trama);
+    const relevo = (i) => { const t = new T.CanvasTexture(i); t.anisotropy = 4; return t; };
+    // no computador o tecido ganha o brilho aveludado das bordas (sheen); no celular, material mais leve
+    const mat = (t, r) => veste(leve
+      ? new T.MeshStandardMaterial({ map: t, color: o.tom ?? '#ffffff', vertexColors: true, roughness: o.liso, bumpMap: relevo(r), bumpScale: 2.2 })
+      : new T.MeshPhysicalMaterial({ map: t, color: o.tom ?? '#ffffff', vertexColors: true, roughness: o.liso, bumpMap: relevo(r), bumpScale: 2.2, sheen: 0.55, sheenRoughness: 0.45, sheenColor: new T.Color(id === 'branca' ? '#ffffff' : '#8f7bb8') }), tecido, tr);
     let costas = v;
     if (o.nick) { o.base = v; o.tela = document.createElement('canvas'); o.tela.width = o.tela.height = v.width; costas = o.tela; }
-    const mf = mat(textura(f)), mc = mat(textura(costas)); o.tex = mc.map;
+    const mf = mat(textura(f), rf), mc = mat(textura(costas), rb); o.tex = mc.map;
     const grupo = new T.Group();
-    grupo.add(new T.Mesh(g, [mf, mc]), new T.Mesh(g, new T.MeshStandardMaterial({ color: '#160a26', side: T.BackSide, roughness: 0.9 })));
+    const fora = new T.Mesh(g, [mf, mc]), forro = new T.Mesh(g, veste(new T.MeshStandardMaterial({ color: o.forro, side: T.BackSide, roughness: 0.95, vertexColors: true }), tecido));
+    fora.castShadow = fora.receiveShadow = forro.receiveShadow = true; fora.frustumCulled = forro.frustumCulled = false;
+    fora.customDepthMaterial = veste(new T.MeshDepthMaterial({ side: T.DoubleSide }), tecido);
+    o.tecido = tecido; grupo.add(fora, forro);
     grupo.visible = false; cena.add(grupo); o.grupo = grupo; o.nasce = performance.now();
     if (o.nick) escreve(o);
     render.initTexture(mf.map); render.initTexture(mc.map); // sobe agora, para não travar na rolagem
@@ -191,10 +225,14 @@ function lugar(i) {
   if (larg <= 760) { const s = Math.min((W * 0.94) / 0.9, (h * (i === 1 ? 0.41 : i ? 0.47 : 0.56)) / 0.8); return [0, y0 + h * (i === 1 ? 0.2 : i ? 0.17 : 0.1), s]; }
   const s = Math.min((h * (i ? 0.8 : 0.68)) / 0.8, (W * (i ? 0.52 : 0.8)) / 0.9); return [i ? W * 0.17 : 0, y0 + (i ? h * 0.02 : h * 0.1), s];
 }
-let antes = 0;
+let antes = 0, posAntes = 0;
+const giraM = (x, y, z) => { // rotação na mesma ordem do three (XYZ), em linhas
+  const a = Math.cos(x), b = Math.sin(x), c = Math.cos(y), d = Math.sin(y), e = Math.cos(z), f = Math.sin(z);
+  return [c * e, -c * f, d, a * f + b * e * d, a * e - b * f * d, -b * c, b * f - a * e * d, b * e + a * f * d, a * c];
+};
 function quadro(agora) {
   requestAnimationFrame(quadro);
-  const dt = Math.min(50, agora - antes || 16); antes = agora;
+  const dt = Math.min(50, agora - antes || 16), s = dt / 1000; antes = agora;
   const r = palco.getBoundingClientRect(); if (r.bottom < 0 || document.hidden) return;
   const k = calmo.matches ? 1 : 1 - Math.exp(-dt / 110);
   const dp = alvo - pos; pos += Math.abs(dp) < 0.0004 ? dp : dp * k;
@@ -202,23 +240,31 @@ function quadro(agora) {
     if (Math.abs(vel) > 0.0004) { mao += (vel * dt) / 16; meta = mao; vel *= Math.exp(-dt / 480); pinta(); }
     else { const d = meta - mao; if (Math.abs(d) > 0.0005) { mao += d * (calmo.matches ? 1 : 1 - Math.exp(-dt / 170)); pinta(); } }
   }
-  const embala = !mexeu && !calmo.matches && pos < 0.5;
-  if (!suja && !embala && Math.abs(dp) < 0.0004) return;
+  if (calmo.matches && !suja && Math.abs(dp) < 0.0004) return;
   suja = false; rotulo();
-  const i = Math.min(N - 2, Math.floor(pos)), f = pos - i;
+  // o corpo segue o mouse com uma mola: passa um pouco do ponto e volta
+  if (!calmo.matches) for (const e of ['x', 'y']) { const q = e === 'x' ? mouse.px : mouse.py; olha['v' + e] += ((q - olha[e]) * 42 - olha['v' + e] * 7.5) * s; olha[e] += olha['v' + e] * s; }
+  const apaga = Math.exp(-dt / 90); mouse.vx *= apaga; mouse.vy *= apaga;
+  const i = Math.min(N - 2, Math.floor(pos)), f = pos - i, vRola = (pos - posAntes) / s; posAntes = pos;
   corBg.copy(cores[i]).lerp(cores[i + 1], f); fundo.style.backgroundColor = `#${corBg.getHexString()}`;
   laminas[0].style.transform = `translate3d(${-pos * 3}vw,${-pos * 7}%,0)`; laminas[1].style.transform = `translate3d(${pos * 3}vw,${pos * 7}%,0)`;
-  let entrando = false;
+  const embala = !mexeu && !calmo.matches && pos < 0.5;
+  let entrando = false, perto = 9;
   for (const o of Object.values(PECAS)) {
     if (!o.grupo) continue;
-    const d = pos - limita(pos, o.de, o.ate); o.grupo.visible = Math.abs(d) < 0.98; if (!o.grupo.visible) continue;
+    const d = pos - limita(pos, o.de, o.ate); o.grupo.visible = Math.abs(d) < 0.98; if (!o.grupo.visible) { o.tecido.novo = true; continue; }
     const t = limita(pos, o.de, o.ate), a = Math.floor(t), b = Math.min(o.ate, a + 1), q = t - a, A = lugar(a), B = lugar(b), m = (n) => A[n] + (B[n] - A[n]) * q;
     const e = calmo.matches ? 1 : limita((agora - o.nasce) / 1100, 0, 1), surge = 1 - Math.pow(1 - e, 4); if (e < 1) entrando = true;
-    const lado = calmo.matches ? 0 : -d * W * 0.95;
-    o.grupo.position.set(m(0) + lado, m(1) + Math.abs(d) * H * 0.08 - (1 - surge) * H * 0.12, 0);
-    o.grupo.scale.setScalar(m(2) * o.tam * (1 - Math.abs(d) * 0.25) * (0.88 + 0.12 * surge));
+    const lado = calmo.matches ? 0 : -d * W * 0.95, esc = m(2) * o.tam * (1 - Math.abs(d) * 0.25) * (0.88 + 0.12 * surge);
+    o.grupo.position.set(m(0) + lado, m(1) + Math.abs(d) * H * 0.08 - (1 - surge) * H * 0.12, 0); o.grupo.scale.setScalar(esc);
+    if (Math.abs(d) < perto) { perto = Math.abs(d); luz.target.position.copy(o.grupo.position); luz.position.copy(o.grupo.position); luz.position.x -= 3.1; luz.position.y += 2.9; luz.position.z += 3.1; }
     const gA = CENAS[a].giro, gB = CENAS[b].giro;
-    o.grupo.rotation.set(0.05, gA + (gB - gA) * q + mao - d * 3.4 + (embala ? Math.sin(agora / 1500) * 0.3 : 0) - (1 - surge) * 2.4, -d * 0.12);
+    const ang = gA + (gB - gA) * q + mao - d * 3.4 + (embala ? Math.sin(agora / 1900) * 0.16 : 0) - (1 - surge) * 2.4 + olha.x * 0.34;
+    const M = giraM(0.05 - olha.y * 0.12, ang, -d * 0.12 - olha.vx * 0.012), jx = (mouse.x * W / 2 - o.grupo.position.x) / esc, jy = (mouse.y * H / 2 - o.grupo.position.y) / esc;
+    const vx = limita(mouse.vx * W / 2 / esc, -7, 7), vy = limita(mouse.vy * H / 2 / esc, -7, 7);
+    if (o.angulo !== undefined) o.tecido.gira(ang - o.angulo); else o.tecido.gira(ang);
+    o.angulo = ang;
+    o.tecido.anda(s, M, { vento: calmo.matches ? 0 : 1.25, ax: limita(vRola * 5 - olha.vx * 1.6, -9, 9), ay: limita(Math.abs(vRola) * 1.5, 0, 4), rajada: { x: jx, y: jy, vx, vy, forca: calmo.matches ? 0 : Math.min(1, Math.hypot(vx, vy)) } });
   }
   if (entrando) suja = true;
   render.render(cena, camera);
