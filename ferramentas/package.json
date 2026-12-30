@@ -1,1 +1,0 @@
-{"name":"ferramentas-uniforme","private":true,"type":"module","scripts":{"three":"esbuild entrada.mjs --bundle --minify --format=esm --outfile=../vendor/three.min.js"},"devDependencies":{"esbuild":"0.28.2","meshoptimizer":"*","three":"0.188.0","three-mesh-bvh":"*"}}

@@ -1,126 +1,40 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>NASH-MOB: uniforme oficial</title>
-<meta name="claude:search" content="Página do uniforme do time de e-sports NASH-MOB. Mostra camisa principal, camisa reserva e moletom em 3D, que a pessoa gira arrastando, com campo para ver o próprio nick nas costas da camisa. Também mostra bandeiras e peças de transmissão. Visual roxo, tipografia larga e pesada, animação guiada pela rolagem.">
-<meta name="description" content="O uniforme da NASH-MOB em 3D. Gire as camisas e o moletom e veja seu nick nas costas.">
+<title>O uniforme da NASH-MOB</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#5d10cb">
+<meta name="theme-color" content="#1a0b3b">
+<meta name="description" content="As camisas Fera e Ouro e o moletom da NASH-MOB. Role para rasgar o tecido, ver cada peça e colocar o seu nick.">
+<link rel="canonical" href="https://jabez-silva.github.io/nash-mob-uniforme/">
 <link rel="icon" href="imagens/icone.png">
 <link rel="apple-touch-icon" href="imagens/icone.png">
-<link rel="preload" href="fontes/archivo-exp.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="vendor/three.min.js?v=5">
-<link rel="modulepreload" href="roupa.js?v=5">
-<link rel="modulepreload" href="vendor/meshopt_decoder.js?v=5">
-<link rel="preload" href="modelos/camisa.bin?v=5" as="fetch" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=5">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://jabez-silva.github.io/nash-mob-uniforme/">
+<meta property="og:title" content="O uniforme da NASH-MOB">
+<meta property="og:description" content="Camisas Fera e Ouro e moletom. Role para rasgar o tecido e colocar o seu nick.">
+<meta property="og:image" content="https://jabez-silva.github.io/nash-mob-uniforme/i/capa.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="f/f1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fera.css">
 </head>
 <body>
-<header class="topo">
-  <a class="marca" href="#inicio"><img src="imagens/escudo-p.webp" alt="" width="40" height="40"><span>NASH-MOB</span></a>
-  <nav aria-label="Seções">
-    <a href="#principal">Peças</a><a href="#conjunto">Conjunto</a><a href="#bandeiras">Bandeiras</a><a href="#transmissao">Transmissão</a>
-  </nav>
-</header>
-
-<main>
-<div class="trilho" id="trilho">
-  <span class="ancora" id="inicio" data-i="0"></span>
-  <span class="ancora" id="principal" data-i="1"></span>
-  <span class="ancora" id="reserva" data-i="2"></span>
-  <span class="ancora" id="moletom" data-i="3"></span>
-  <div class="palco" id="palco">
-    <div class="fundo" id="fundo" aria-hidden="true">
-      <svg class="lamina a" viewBox="0 0 600 900" preserveAspectRatio="none"><path d="M0 0H210L330 330L300 322L470 720L0 420Z"/></svg>
-      <svg class="lamina b" viewBox="0 0 600 900" preserveAspectRatio="none"><path d="M600 900H390L270 570L300 578L130 180L600 480Z"/></svg>
-    </div>
-    <div class="palavras" id="palavras" aria-hidden="true">
-      <b><i>NASH</i><i>MOB</i></b><b><i>PRINCIPAL</i></b><b><i>RESERVA</i></b><b class="longa"><i>MOLETOM</i></b>
-    </div>
-    <canvas id="tela" tabindex="0" role="img" aria-label="Peça do uniforme em 3D. Use as setas esquerda e direita para girar."></canvas>
-    <img class="reserva2d" id="reserva2d" alt="Camisa principal da NASH-MOB" hidden>
-
-    <section class="painel capa" data-p>
-      <h1>O uniforme <span class="junto">da NASH-MOB</span></h1>
-      <div><p>Duas camisas e um moletom para jogar, treinar e viajar com o time. Gire cada peça e veja seu nick nas camisas.</p>
-      <a class="botao" href="#principal">Ver as peças</a></div>
-    </section>
-
-    <section class="painel" data-p>
-      <h2>Camisa principal</h2>
-      <p>Gola em V, lâminas roxas que descem dos ombros e barra em curva. Nas costas, o nome do time na vertical e o seu nick.</p>
-      <div class="nick">
-        <label for="nick">Veja com o seu nick</label>
-        <input id="nick" type="text" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="Seu nick" enterkeyhint="done">
-      </div>
-      <button class="virar" type="button"></button>
-    </section>
-
-    <section class="painel" data-p>
-      <h2>Camisa reserva</h2>
-      <p>O mesmo corte em branco, com lâminas e barra roxas. Seu nick continua nas costas.</p>
-      <button class="virar" type="button"></button>
-    </section>
-
-    <section class="painel" data-p>
-      <h2>Moletom</h2>
-      <p>Canguru com capuz forrado de roxo. O urso ocupa as costas, e as garras cruzam a manga esquerda.</p>
-      <button class="virar" type="button"></button>
-    </section>
-
-    <div class="trocas" id="trocas" role="group" aria-label="Escolher peça">
-      <a href="#principal">Principal</a><a href="#reserva">Reserva</a><a href="#moletom">Moletom</a>
-    </div>
-    <div class="carga" id="carga" role="status"><span></span><em>Carregando a camisa</em></div>
+<header class="topo"><a href="#fera" aria-label="NASH-MOB, voltar ao início"><img src="i/escudo.webp" alt="NASH-MOB" width="52" height="52"></a><nav aria-label="Peças"><a href="#fera">Fera</a><a href="#ouro">Ouro</a><a href="#moletom">Moletom</a></nav></header>
+<main class="filme" id="filme">
+  <div class="palco">
+    <canvas id="tela" role="img" aria-label="O uniforme da NASH-MOB: camisa Fera preta e roxa com o urso rugindo, camisa Ouro roxa com detalhes dourados e moletom preto com capuz"></canvas>
+    <h1>O uniforme da NASH-MOB</h1>
+    <section class="fala" data-cena="fera"><h2>Camisa principal</h2><p>Chama Fera. O urso ocupa a frente inteira.</p><p class="dica">Role para rasgar</p></section>
+    <form class="fala tinta" data-cena="costas"><label for="nick">Seu nick nas costas</label><input id="nick" maxlength="12" placeholder="Seu nick" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"></form>
+    <section class="fala tinta" data-cena="costas" data-perto><h2>O urso ainda está lá dentro</h2><p>Os quatro rasgos fazem parte da estampa.</p></section>
+    <section class="fala tinta" data-cena="ouro"><h2>Camisa reserva</h2><p>Chama Ouro. Roxo profundo com faixas douradas em V.</p></section>
+    <section class="fala" data-cena="ouro-costas"><h2>O nick também vai na Ouro</h2><p>Aqui o urso vira um escudo todo dourado.</p></section>
+    <section class="fala" data-cena="moletom"><h2>Moletom</h2><p>O escudo inteiro nas costas e garras nas duas mangas.</p></section>
+    <section class="fala tinta" data-cena="capuz"><h2>Capuz forrado de roxo</h2><p>Bolso canguru, cordão claro e punhos canelados.</p></section>
+    <section class="fala fim" data-cena="time"><h2>Fera, Ouro e moletom</h2><div><a class="volta" href="#fera">Ver de novo</a><a class="volta vazada" href="https://jabez-silva.github.io/nash-mob-site/">Site do time</a></div><p class="credito">Modelos 3D adaptados: camisas de <a href="https://sketchfab.com/3d-models/batang-pinoy-775030800f694325afa11bf0a2be67b3">Sev</a> e moletom de <a href="https://sketchfab.com/3d-models/hoodie-97611a53e3b846f69e0655b210f72b2f">Virtual Pandora</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">CC BY 4.0</a>.</p></section>
   </div>
-</div>
-
-<section class="conjunto" id="conjunto">
-  <h2>O conjunto completo</h2>
-  <ul>
-    <li><a href="#principal"><img src="imagens/peca-camisa.webp" alt="Camisa principal preta com gola em V, lâminas roxas e barra roxa em curva" width="720" height="798" loading="lazy"><span>Camisa principal</span></a></li>
-    <li><a href="#moletom"><img src="imagens/peca-moletom.webp" alt="Moletom preto com capuz, escudo do urso e nome do time no peito" width="720" height="1278" loading="lazy"><span>Moletom</span></a></li>
-    <li><a href="#reserva"><img src="imagens/peca-branca.webp" alt="Costas da camisa reserva branca, com o urso, o nome do time na vertical e o nick na barra" width="720" height="815" loading="lazy"><span>Camisa reserva</span></a></li>
-  </ul>
-</section>
-
-<section class="perto" id="perto">
-  <h2>De perto</h2>
-  <div class="mosaico">
-    <figure class="g1"><img src="imagens/perto-garras.webp" alt="Barra roxa em curva e escudo do urso na camisa principal" width="1400" height="1260" loading="lazy"><figcaption>Barra em curva com filete prata e o escudo do urso.</figcaption></figure>
-    <figure class="g2"><img src="imagens/perto-peito.webp" alt="Gola em V e lâminas roxas no peito da camisa" width="1200" height="800" loading="lazy"><figcaption>As lâminas saem da gola em V e emolduram o nome.</figcaption></figure>
-    <figure class="g3"><img src="imagens/perto-capuz.webp" alt="Capuz do moletom com forro roxo" width="1000" height="1000" loading="lazy"><figcaption>Capuz com forro roxo.</figcaption></figure>
-    <figure class="g4"><img src="imagens/perto-costas.webp" alt="Escudo do urso no alto das costas da camisa reserva" width="1000" height="1000" loading="lazy"><figcaption>O urso no alto das costas.</figcaption></figure>
-  </div>
-</section>
-
-<section class="bandeiras" id="bandeiras">
-  <h2>Para levar na arquibancada</h2>
-  <figure class="faixa" data-r><img src="imagens/faixa.webp" srcset="imagens/faixa-p.webp 800w, imagens/faixa.webp 1600w" sizes="92vw" alt="Faixa preta com o escudo do urso no centro e lâminas roxas e prata nas laterais" width="1600" height="1000" loading="lazy"></figure>
-  <div class="trio">
-    <figure data-r><img src="imagens/flamula1.webp" srcset="imagens/flamula1-p.webp 400w, imagens/flamula1.webp 800w" sizes="(max-width:760px) 45vw, 25vw" alt="Flâmula preta com borda roxa e o escudo do urso" width="800" height="1300" loading="lazy"><figcaption>Flâmula preta</figcaption></figure>
-    <figure data-r><img src="imagens/haste.webp" srcset="imagens/haste-p.webp 800w, imagens/haste.webp 1300w" sizes="(max-width:760px) 90vw, 42vw" alt="Bandeira da NASH-MOB tremulando em uma haste" width="1300" height="1200" loading="lazy"><figcaption>Bandeira de haste</figcaption></figure>
-    <figure data-r><img src="imagens/flamula2.webp" srcset="imagens/flamula2-p.webp 400w, imagens/flamula2.webp 800w" sizes="(max-width:760px) 45vw, 25vw" alt="Flâmula roxa com o escudo do urso" width="800" height="1300" loading="lazy"><figcaption>Flâmula roxa</figcaption></figure>
-  </div>
-</section>
-
-<section class="transmissao" id="transmissao">
-  <div class="texto"><h2>Pronto para entrar ao vivo</h2><p>Moldura de câmera, barra com o nick e divisória, com fundo transparente para usar no OBS.</p></div>
-  <div class="cena" data-r>
-    <img class="moldura" src="imagens/moldura-webcam.webp" srcset="imagens/moldura-webcam-p.webp 960w, imagens/moldura-webcam.webp 1920w" sizes="92vw" alt="Moldura de webcam roxa, preta e prata com o escudo na base" width="1920" height="1160" loading="lazy">
-    <img class="barra" src="imagens/barra-nome.webp" srcset="imagens/barra-nome-p.webp 800w, imagens/barra-nome.webp 1920w" sizes="(max-width:760px) 68vw, 640px" alt="Barra de nome com o escudo, o texto Seu nick e NASH-MOB E-SPORTS" width="1920" height="420" loading="lazy">
-  </div>
-  <img class="divisoria" src="imagens/divisoria.webp" srcset="imagens/divisoria-p.webp 960w, imagens/divisoria.webp 1920w" sizes="92vw" alt="Divisória com o escudo no centro" width="1920" height="300" loading="lazy">
-</section>
 </main>
-
-<footer>
-  <div class="olhos" data-r><img src="imagens/faixa-olhos.webp" alt="Os olhos do urso da NASH-MOB" width="1920" height="320" loading="lazy"></div>
-  <p class="nomao" aria-hidden="true">NASH-MOB</p>
-  <div class="fim"><p>Time de Counter-Strike 2</p><a href="https://jabez-silva.github.io/nash-mob-site/">Site do time</a><a href="#inicio">Voltar ao início</a></div>
-  <p class="creditos">Modelos 3D adaptados: camisa de <a href="https://sketchfab.com/3d-models/batang-pinoy-775030800f694325afa11bf0a2be67b3">Sev</a> e moletom de <a href="https://sketchfab.com/3d-models/hoodie-97611a53e3b846f69e0655b210f72b2f">Virtual Pandora</a>, licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">CC BY 4.0</a>.</p>
-</footer>
-<script type="module" src="uniforme.js?v=5"></script>
+<script type="module" src="fera.js"></script>
 </body>
 </html>

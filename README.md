@@ -1,6 +1,6 @@
 # Uniforme da NASH-MOB
 
-Página do uniforme em 3D: camisa principal, camisa reserva e moletom, com o nick do jogador nas costas.
+Página de lançamento do uniforme: camisa Fera (principal), camisa Ouro (reserva) e moletom, numa cena contínua guiada pela rolagem. O nick digitado aparece nas costas das camisas.
 
 Site estático, sem build. Para ver no computador:
 
@@ -10,37 +10,19 @@ python -m http.server 8391
 
 e abra http://localhost:8391.
 
-- `index.html`: textos e seções
-- `estilo.css`: visual, incluindo celular
-- `uniforme.js`: cena 3D, rolagem, mouse e nick
-- `roupa.js`: trama do tecido e balanço leve
-- `modelos/`: peças prontas, geradas por `ferramentas/`
-- `texturas/`: estampas das peças. As que terminam em `_p` são as versões de 1024 px usadas no celular
-- `imagens/`: as que terminam em `-p` são as versões menores
+- `index.html`: textos
+- `fera.css`: visual, incluindo celular
+- `fera.js`: ordem das cenas, rolagem, menu e nick
+- `cena.glsl.js`: rasgo do tecido e passagem pelo capuz (WebGL2)
+- `i/`: fotos das peças. As que terminam em `-p` são as versões de celular; ao trocar uma foto, troque as duas
+- `f/`: fontes Anybody e Instrument Sans (SIL Open Font License)
+- `imagens/`: ícone, bandeiras e peças de transmissão da versão anterior, que não aparecem na página atual (só o ícone é usado)
 
-Ao trocar uma estampa ou imagem, troque também a versão pequena.
+A versão anterior, com as peças em 3D ao vivo, está no commit `2b1a4af`.
 
 ## Modelos 3D
 
-Os modelos são adaptações, com estampa da NASH-MOB, de obras sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
+As fotos foram feitas a partir de adaptações, com estampa da NASH-MOB, de obras sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). O crédito também está no fim da página e precisa continuar lá.
 
-- Camisa: [BATANG PINOY](https://sketchfab.com/3d-models/batang-pinoy-775030800f694325afa11bf0a2be67b3), de Sev
+- Camisas: [BATANG PINOY](https://sketchfab.com/3d-models/batang-pinoy-775030800f694325afa11bf0a2be67b3), de Sev
 - Moletom: [Hoodie](https://sketchfab.com/3d-models/hoodie-97611a53e3b846f69e0655b210f72b2f), de Virtual Pandora
-
-Os arquivos vieram do acervo [Objaverse](https://huggingface.co/datasets/allenai/objaverse). Só a forma foi usada; estampas e texturas originais ficaram de fora.
-
-## Refazer as peças
-
-Precisa de Node, Python com Pillow e do Edge instalado. Os originais vão em `ferramentas/glb/pinoy.glb` e `ferramentas/glb/pandora.glb`.
-
-```
-cd ferramentas
-npm install
-node prepara2.mjs camisa
-node prepara2.mjs moletom
-```
-
-Com `node srv.mjs` aberto em outro terminal:
-
-- `bash estampas.sh` redesenha as estampas de `estampas.html`
-- `bash album.sh` refaz as fotos das seções Conjunto e De perto
