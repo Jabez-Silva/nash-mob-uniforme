@@ -4,8 +4,8 @@ in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
 export const frag = `#version 300 es
 precision highp float;
 // duas cenas na tela: a de cima (0) e a que aparece pelo rasgo (1)
-uniform sampler2D foto0, foto1, palavra0, palavra1, nick, fim0, fim1, fim2;
-uniform vec2 tela; uniform vec3 cam[2]; uniform vec4 lugar[2], lugarFim[3]; uniform float corte, abre, dpr; uniform int tipo;
+uniform sampler2D foto0, foto1, palavra0, palavra1, nick, fim0, fim1, fim2, mapa0, mapa1; /* mapa: rg = para onde o tecido aponta, b = profundidade */
+uniform vec2 tela; uniform vec3 cam[2]; uniform vec4 lugar[2], lugarFim[3]; uniform float corte, abre, dpr, pontos; uniform vec2 olho, luz[2]; /* olho: inclinação da câmera; luz: cursor na foto */ uniform int tipo;
 uniform vec3 claro[2], fundo_[2], letra[2], sombra_[2], corNick[2]; uniform vec4 foco[2]; // foco: centro da luz, alcance, força da sombra
 uniform bool temNick[2], final_[2];
 uniform vec4 M[4]; uniform vec2 Y[4]; // cortes: x no topo, x no fim, curvatura, meia largura; y do topo, y do fim
@@ -17,21 +17,28 @@ float ruido(float x){ float i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(
 float ruido2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); float n=i.x+i.y*57.; return mix(mix(hash(n),hash(n+1.),f.x),mix(hash(n+57.),hash(n+58.),f.x),f.y); }
 vec2 mundo(int i, vec2 f){ return (f - tela*.5)/cam[i].x + cam[i].yz; }
 
-vec4 peca(sampler2D t, vec2 w, vec4 r, inout vec3 c, float sombra, vec3 corS){
-  vec2 u=(w-r.xy)/r.zw;
-  if(sombra>0.){ vec2 s=u-vec2(.012,.035); float a=0.; for(int k=0;k<3;k++) a+=textureLod(t, clamp(s+vec2(0.,float(k)*.012),vec2(.002),vec2(.998)), 4.5+float(k)).a; c=mix(c,corS,a/3.*sombra); }
+vec4 peca(sampler2D t, vec2 w, vec4 r, inout vec3 c, float sombra, vec3 corS, vec2 du){
+  vec2 u=(w-r.xy)/r.zw+du;
+  if(sombra>0.){ vec2 s=u-vec2(.012,.035)+olho*vec2(.012,.009); float a=0.; for(int k=0;k<3;k++) a+=textureLod(t, clamp(s+vec2(0.,float(k)*.012),vec2(.002),vec2(.998)), 4.5+float(k)).a; c=mix(c,corS,a/3.*sombra); }
   if(u.x<0.||u.y<0.||u.x>1.||u.y>1.) return vec4(0.);
   vec4 q=texture(t,u); c=c*(1.-q.a)+q.rgb; return q;
 }
 vec4 lePalavra(int i, vec2 n){ return i==0?texture(palavra0,n):texture(palavra1,n); }
 vec3 cena(int i, vec2 w, out float tecido){
   vec2 n=w/tela; tecido=0.; vec3 c=mix(claro[i],fundo_[i],smoothstep(0.,1.,length((n-foco[i].xy)*vec2(.95,.88))*foco[i].z));
-  float a=lePalavra(i,n).a*step(0.,n.x)*step(n.x,1.)*step(0.,n.y)*step(n.y,1.); c=mix(c,letra[i],a);
+  vec2 np=(n-.5)*.984+.5+olho*.007; float a=lePalavra(i,np).a*step(0.,n.x)*step(n.x,1.)*step(0.,n.y)*step(n.y,1.); c=mix(c,letra[i],a);
   if(final_[i]){
-    vec4 q=peca(fim2,w,lugarFim[2],c,foco[i].w,sombra_[i]); tecido=q.a; q=peca(fim1,w,lugarFim[1],c,foco[i].w,sombra_[i]); tecido=max(tecido,q.a); q=peca(fim0,w,lugarFim[0],c,foco[i].w,sombra_[i]); tecido=max(tecido,q.a); return c;
+    vec4 q=peca(fim2,w,lugarFim[2],c,foco[i].w,sombra_[i],olho*.004); tecido=q.a; q=peca(fim1,w,lugarFim[1],c,foco[i].w,sombra_[i],olho*.004); tecido=max(tecido,q.a); q=peca(fim0,w,lugarFim[0],c,foco[i].w,sombra_[i],-olho*.007); tecido=max(tecido,q.a); return c;
   }
-  vec4 q=i==0?peca(foto0,w,lugar[0],c,foco[0].w,sombra_[0]):peca(foto1,w,lugar[1],c,foco[1].w,sombra_[1]); tecido=q.a;
-  if(temNick[i]){ vec2 u=((w-lugar[i].xy)/lugar[i].zw*FOTO-vec2(370.,188.))/vec2(680.,150.);
+  // perspectiva: cada ponto anda conforme a distância dele até a câmera
+  vec2 u0=(w-lugar[i].xy)/lugar[i].zw, du=vec2(0.); vec3 m=vec3(.5);
+  for(int k=0;k<3;k++){ vec2 v=clamp(u0+du,0.,1.); m=(i==0?texture(mapa0,v):texture(mapa1,v)).rgb; du=-olho*(m.b-.42)*vec2(.024,.016); }
+  vec4 q=i==0?peca(foto0,w,lugar[0],c,foco[0].w,sombra_[0],du):peca(foto1,w,lugar[1],c,foco[1].w,sombra_[1],du); tecido=q.a;
+  // luz suave que acompanha o cursor pelas dobras
+  vec2 nn=(m.rg*2.-1.)*vec2(1.,-1.); vec3 L=normalize(vec3((luz[i]-u0)*vec2(1.,1.04),.42)); float nz=sqrt(max(0.,1.-dot(nn,nn)));
+  float lado=dot(vec3(nn,nz),L)-nz*.8, perto=exp(-dot(luz[i]-u0,luz[i]-u0)*7.);
+  c+=q.a*pontos*(vec3(.30,.24,.46)*perto*smoothstep(.0,.75,dot(vec3(nn,nz),L))*.42+c*max(lado,-.12)*.3);
+  if(temNick[i]){ vec2 u=((u0+du)*FOTO-vec2(370.,188.))/vec2(680.,150.);
     if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.) c=mix(c,corNick[i]*mix(1.,.7,smoothstep(.35,1.,u.x)),texture(nick,u).a*q.a); }
   return c;
 }
